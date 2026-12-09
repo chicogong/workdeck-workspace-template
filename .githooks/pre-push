@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 
+if [ "${WORKDECK_SKIP_PRE_PUSH:-0}" = "1" ]; then
+  exit 0
+fi
+
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
