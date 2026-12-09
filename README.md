@@ -17,11 +17,13 @@ Use this template to keep your daily dev TODOs, inbox ideas, and AI agent tasks 
    git clone git@github.com:<your-user>/<your-workdeck-repo>.git ~/Github/.workdeck
    ```
 
-3. Verify locally with WorkDeck CLI:
+3. Enable the zero-cost local `pre-push` validation hook and verify locally with WorkDeck CLI:
 
    ```bash
-   workdeck --dir ~/Github/.workdeck brief
-   workdeck --dir ~/Github/.workdeck sync status
+   cd ~/Github/.workdeck
+   git config core.hooksPath .githooks
+   workdeck --dir . brief
+   workdeck --dir . sync auto
    ```
 
 4. Connect local MCP clients (Cursor / Claude Desktop):
@@ -37,10 +39,13 @@ Use this template to keep your daily dev TODOs, inbox ideas, and AI agent tasks 
    }
    ```
 
-## Included Workflows
+## Validation & Cost-Saving Tiers
 
-- **Protocol Gate (`.github/workflows/validate.yml`)**: Runs `workdeck --dir . brief` on pushes and PRs so cloud agents or manual edits can never break the workspace schema, and blocks accidental commits of local runtime/lock files.
-- **Mobile Quick Capture (`.github/workflows/issue-to-workdeck.yml`)**: Opening a `quick-capture` Issue (restricted to repo owners/collaborators) runs `workdeck` CLI, validates the store, commits the new `TODO-*` or `IDEA-*` record, replies with its ID, and closes the Issue.
+GitHub Actions bills private repositories by the minute (rounded up per run). This template keeps private-repo usage near zero by splitting validation across three tiers:
+
+- **Local daily pushes (`.githooks/pre-push` + `workdeck sync auto`) — 0 Actions minutes**: `workdeck sync auto` validates the entire store locally before committing, and `.githooks/pre-push` blocks tracked runtime files or invalid Markdown on raw `git push`.
+- **Team / Cloud Agent PRs (`.github/workflows/validate.yml`) — `pull_request` + `workflow_dispatch` only**: Runs `workdeck --dir . brief` on pull requests (with `cancel-in-progress: true` so rapid pushes never waste minutes) and on manual dispatch. Daily local pushes to the default branch do not trigger CI.
+- **Mobile Offline Capture (`.github/workflows/issue-to-workdeck.yml`) — `quick-capture` Issues only**: Opening a `quick-capture` Issue (restricted to repo owners/collaborators) runs `workdeck` CLI, self-validates the store via `workdeck brief`, commits the new `TODO-*` or `IDEA-*` record, replies with its ID, and closes the Issue without triggering a second workflow.
 
 ## Privacy & Boundaries
 

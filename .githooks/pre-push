@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+for f in .workdeck-pending.json .coordinator-chat.lock coordinator-thread catalog-index.json; do
+  if [ -n "$(git ls-files "$f")" ]; then
+    echo "pre-push: runtime file must not be tracked in Git: $f" >&2
+    exit 1
+  fi
+done
+
+if ! command -v workdeck >/dev/null 2>&1; then
+  echo "pre-push: workdeck CLI not found in PATH; skipping local schema check." >&2
+  exit 0
+fi
+
+workdeck --dir "$repo_root" brief >/dev/null
+workdeck --dir "$repo_root" list >/dev/null
+workdeck --dir "$repo_root" inbox list >/dev/null
