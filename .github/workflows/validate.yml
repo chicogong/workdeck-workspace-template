@@ -21,6 +21,9 @@ on:
 permissions:
   contents: read
 
+env:
+  WORKDECK_NPM_SPEC: workdeck@dev
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -31,7 +34,7 @@ jobs:
       - name: Reject local runtime artifacts
         run: |
           for f in .workdeck-pending.json .coordinator-chat.lock coordinator-thread catalog-index.json; do
-            if [ -e "$f" ]; then
+            if [ -e "$f" ] || [ -n "$(git ls-files "$f")" ]; then
               echo "Runtime file must not be committed: $f" >&2
               exit 1
             fi
@@ -42,9 +45,13 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Install WorkDeck CLI
+        run: npm install -g "${WORKDECK_NPM_SPEC}"
+
       - name: Validate WorkDeck records
         run: |
-          npx --yes workdeck@latest --dir . brief > /dev/null
-          npx --yes workdeck@latest --dir . list > /dev/null
-          npx --yes workdeck@latest --dir . inbox list > /dev/null
+          workdeck --version
+          workdeck --dir . brief > /dev/null
+          workdeck --dir . list > /dev/null
+          workdeck --dir . inbox list > /dev/null
           echo "WorkDeck workspace validation passed."
