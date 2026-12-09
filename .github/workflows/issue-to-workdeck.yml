@@ -9,7 +9,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: issue-capture-${{ github.event.issue.number }}
+  group: issue-to-workdeck-capture
   cancel-in-progress: false
 
 env:
