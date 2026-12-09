@@ -1,0 +1,6 @@
+.DS_Store
+*.tmp
+.workdeck-pending.json
+.coordinator-chat.lock
+coordinator-thread
+catalog-index.json

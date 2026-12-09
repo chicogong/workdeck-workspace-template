@@ -1,0 +1,50 @@
+name: Validate WorkDeck Workspace
+
+on:
+  push:
+    paths:
+      - "inbox/**"
+      - "todos/**"
+      - "tasks/**"
+      - "catalog/**"
+      - "workdeck.version"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "inbox/**"
+      - "todos/**"
+      - "tasks/**"
+      - "catalog/**"
+      - "workdeck.version"
+      - ".github/workflows/validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout workspace
+        uses: actions/checkout@v4
+
+      - name: Reject local runtime artifacts
+        run: |
+          for f in .workdeck-pending.json .coordinator-chat.lock coordinator-thread catalog-index.json; do
+            if [ -e "$f" ]; then
+              echo "Runtime file must not be committed: $f" >&2
+              exit 1
+            fi
+          done
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate WorkDeck records
+        run: |
+          npx --yes workdeck@latest --dir . brief > /dev/null
+          npx --yes workdeck@latest --dir . list > /dev/null
+          npx --yes workdeck@latest --dir . inbox list > /dev/null
+          echo "WorkDeck workspace validation passed."

@@ -1,0 +1,45 @@
+name: Quick Capture
+description: Capture a TODO or idea into WorkDeck from mobile or web (auto-imported by GitHub Actions).
+title: ""
+labels:
+  - quick-capture
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      description: Choose whether to add a daily TODO or an inbox idea.
+      options:
+        - todo
+        - idea
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "P0 urgent, P1 high, P2 normal, P3 optimization, P4 backlog."
+      options:
+        - P2
+        - P1
+        - P0
+        - P3
+        - P4
+    validations:
+      required: true
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      description: Optional product or repository name (e.g. workdeck, aimake-studio).
+      placeholder: workdeck
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Context, constraints, or next action.
+      placeholder: Describe what needs to be done or explored.
+    validations:
+      required: true
