@@ -76,7 +76,7 @@ jobs:
               v = (val or "").strip()
               return "" if v in ("_No response_", "None", "none") else v
 
-          issue_title = os.environ.get("ISSUE_TITLE", "").strip()
+          issue_title = " ".join(os.environ.get("ISSUE_TITLE", "").splitlines()).strip()
           issue_body = os.environ.get("ISSUE_BODY", "").strip()
           issue_number = os.environ.get("ISSUE_NUMBER", "").strip()
           issue_url = os.environ.get("ISSUE_URL", "").strip()
@@ -105,7 +105,7 @@ jobs:
           details = clean_value(sections.get("details", "")) or issue_body or issue_title
 
           prefix = f"[{priority}][{product}]" if product else f"[{priority}]"
-          title = issue_title if issue_title.startswith("[P") else f"{prefix} {issue_title}".strip()
+          title = issue_title if re.match(r"^\[P[0-4]\]", issue_title) else f"{prefix} {issue_title}".strip()
           body = f"{details}\n\nSource: {issue_url}" if issue_url else details
 
           cmd = ["workdeck", "--dir", "."]
