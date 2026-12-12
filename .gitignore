@@ -3,4 +3,5 @@
 .workdeck-pending.json
 .coordinator-chat.lock
 coordinator-thread
+coordinator-provider
 catalog-index.json

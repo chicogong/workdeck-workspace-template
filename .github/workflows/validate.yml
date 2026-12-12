@@ -30,7 +30,7 @@ jobs:
 
       - name: Reject local runtime artifacts
         run: |
-          for f in .workdeck-pending.json .coordinator-chat.lock coordinator-thread catalog-index.json; do
+          for f in .workdeck-pending.json .coordinator-chat.lock coordinator-thread coordinator-provider catalog-index.json; do
             if [ -e "$f" ] || [ -n "$(git ls-files "$f")" ]; then
               echo "Runtime file must not be committed: $f" >&2
               exit 1

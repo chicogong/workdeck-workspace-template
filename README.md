@@ -1,11 +1,11 @@
 # WorkDeck Workspace Template
 
-A GitHub-backed, Local-First workspace template for [WorkDeck](https://github.com/chicogong/workdeck) (`WorkDeck/1`).
+A Git-backed, Local-First shared workspace template for [WorkDeck](https://github.com/chicogong/workdeck) (`WorkDeck/1`) — works identically whether you're **1 developer + AI agents** or a **multi-person team + AI agents**.
 
-Use this template to keep your daily dev TODOs, inbox ideas, and AI agent tasks in a **private GitHub repository** that works seamlessly with:
+Use this template to share progress, TODOs, inbox ideas, and task deliveries in a Git repository (Private by default) that works seamlessly with:
 
-- **Local tools** (WorkDeck macOS app, CLI, and `workdeck mcp` for Cursor / Claude Desktop / Codex / agy) at local disk speed.
-- **Cloud agents & collaborators** (ChatGPT, Claude, Copilot Coding Agent, PR reviews) via native GitHub access — no custom cloud server or public tunnel required.
+- **Local tools** (WorkDeck macOS app, Web dashboard, CLI, and `workdeck mcp`) at local disk speed.
+- **Cloud agents & teammates** (ChatGPT, Claude, Copilot, PR reviews) via native GitHub access — no custom backend or public tunnel required.
 - **Mobile offline capture** via GitHub App Issues (`quick-capture` template + GitHub Actions).
 
 ## Quick Start
