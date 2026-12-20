@@ -1,39 +1,52 @@
 # WorkDeck Workspace Template
 
-A Git-backed, Local-First shared workspace template for [WorkDeck](https://github.com/chicogong/workdeck) (`WorkDeck/1`) — works identically whether you're **1 developer + AI agents** or a **multi-person team + AI agents**.
+Give people and coding agents a shared Markdown queue in a private Git repository. [WorkDeck](https://products.aimake.cc/workdeck/) runs locally on macOS and Linux. Use the same workspace with the CLI, desktop app or an MCP client.
 
-Use this template to share progress, TODOs, inbox ideas, and task deliveries in a Git repository (Private by default) that works seamlessly with:
+[Create a workspace](https://github.com/chicogong/workdeck-workspace-template/generate) · [CLI and source](https://github.com/chicogong/workdeck) · [Ask a question](https://github.com/chicogong/workdeck/discussions)
 
-- **Local tools** (WorkDeck macOS app, Web dashboard, CLI, and `workdeck mcp`) at local disk speed.
-- **Cloud agents & teammates** (ChatGPT, Claude, Copilot, PR reviews) via native GitHub access — no custom backend or public tunnel required.
-- **Mobile offline capture** via GitHub App Issues (`quick-capture` template + GitHub Actions).
+## Try it locally
 
-## Quick Start
+Install the stable CLI and try a disposable example. This does not require a GitHub account, a cloud service or an AI API key.
 
-1. Click **Use this template → Create a new repository** and set visibility to **Private**.
-2. Clone it locally as your WorkDeck data directory (for example `~/Github/.workdeck`):
+```sh
+npm install -g workdeck@latest
+workdeck --version
+demo=$(mktemp -d)
+workdeck --dir "$demo" init
+workdeck --dir "$demo" inbox add --actor human --body "Check the release notes before shipping"
+workdeck --dir "$demo" brief
+```
 
-   ```bash
-   git clone git@github.com:<your-user>/<your-workdeck-repo>.git ~/Github/.workdeck
-   ```
+The brief should show one inbox item. You can delete the temporary directory when finished.
 
-3. Enable the zero-cost local `pre-push` validation hook and verify locally with WorkDeck CLI:
+## Start a shared workspace
 
-   ```bash
-   cd ~/Github/.workdeck
+1. Select **Use this template → Create a new repository**. Choose **Private** before entering any team data.
+2. Clone the new repository into an unused directory. Replace OWNER and REPO with your own values. Keep an existing WorkDeck data directory intact.
+
+   ```sh
+   git clone https://github.com/OWNER/REPO.git workdeck-data
+   cd workdeck-data
    git config core.hooksPath .githooks
    workdeck --dir . brief
+   ```
+
+3. Capture an idea and inspect the local change. Run the sync command only when you want to push to your own repository.
+
+   ```sh
+   workdeck --dir . inbox add --actor human --body "Check a teammate can read this"
+   git status --short
    workdeck --dir . sync auto
    ```
 
-4. Connect local MCP clients (Cursor / Claude Desktop):
+4. Optionally point an MCP client at the absolute path to your clone.
 
    ```json
    {
      "mcpServers": {
        "workdeck": {
          "command": "workdeck",
-         "args": ["--dir", "/path/to/.workdeck", "mcp"]
+         "args": ["--dir", "/path/to/workdeck-data", "mcp"]
        }
      }
    }
@@ -41,11 +54,11 @@ Use this template to share progress, TODOs, inbox ideas, and task deliveries in 
 
 ## Validation & Cost-Saving Tiers
 
-GitHub Actions bills private repositories by the minute (rounded up per run). This template keeps private-repo usage near zero by splitting validation across three tiers:
+Local validation does not use GitHub Actions minutes. Optional workflows can consume your repository’s Actions allowance. Both workflows pin WorkDeck 1.4.0 for reproducible installs.
 
 - **Local daily pushes (`.githooks/pre-push` + `workdeck sync auto`) — 0 Actions minutes**: `workdeck sync auto` validates the entire store locally before committing, and `.githooks/pre-push` blocks tracked runtime files or invalid Markdown on raw `git push`.
 - **Team / Cloud Agent PRs (`.github/workflows/validate.yml`) — `pull_request` + `workflow_dispatch` only**: Runs `workdeck --dir . brief` on pull requests (with `cancel-in-progress: true` so rapid pushes never waste minutes) and on manual dispatch. Daily local pushes to the default branch do not trigger CI.
-- **Mobile Offline Capture (`.github/workflows/issue-to-workdeck.yml`) — `quick-capture` Issues only**: Opening a `quick-capture` Issue (restricted to repo owners/collaborators) runs `workdeck` CLI, self-validates the store via `workdeck brief`, commits the new `TODO-*` or `IDEA-*` record, replies with its ID, and closes the Issue without triggering a second workflow.
+- **Mobile Issue Capture (`.github/workflows/issue-to-workdeck.yml`) — `quick-capture` Issues only**: Opening a `quick-capture` Issue (restricted to repo owners/collaborators) runs `workdeck` CLI, self-validates the store via `workdeck brief`, commits the new `TODO-*` or `IDEA-*` record, replies with its ID, and closes the Issue without triggering a second workflow.
 
 ## Privacy & Boundaries
 
