@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WORKDECK_NPM_SPEC: workdeck@dev
+  WORKDECK_NPM_SPEC: workdeck@1.4.0
 
 jobs:
   capture:
